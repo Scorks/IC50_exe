@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.2.0-blue" alt="Version 2.2.0"/>
+  <img src="https://img.shields.io/badge/version-2.2.2-blue" alt="Version 2.2.2"/>
   <img src="https://img.shields.io/badge/platform-Windows-0078D6" alt="Platform: Windows"/>
   <img src="https://img.shields.io/badge/readers-Tecan%20%7C%20Cytation%205-8A2BE2" alt="Readers: Tecan | Cytation 5"/>
 </p>
@@ -22,7 +22,7 @@ IC50 folder/
 ├── datasets/
 │   ├── config.xlsx            (optional; or configuration.xlsx)
 │   └── <any name>.xlsx        (plate files; one or more)
-└── results/                   (created automatically)
+└── results/                   (created automatically; one folder per run, plus run_log.xlsx)
 ```
 
 Plate files can have any name and any number of sheets. Tecan and Cytation 5
@@ -108,10 +108,16 @@ Run `IC50.exe` and choose the run mode (Standard or Comparison), log base, MIC
 threshold(s) (default 0.085), S/I/R interpretation, and files. Press Enter to
 accept defaults.
 
+Files are chosen by number: a single file (`3`), a range (`1-4`), or a mix
+(`1-4, 7, 9-12`). Type `all` to run every file in the folder. If any part of the
+entry isn't valid, nothing is selected and you're asked again.
+
+Each run is recorded under your Windows login name.
+
 The configuration summary shows the settings, config sheets loaded, CLSI QC
-status, and every table with adjusted starting concentrations. Press Enter to
-start or `r` to restart. When the run finishes, a recap lists anything that needs
-attention.
+status, and every table with adjusted starting concentrations. Press Enter to 
+start or `r` to restart. The run's folder is created only after
+you press Enter, so restarted runs leave nothing behind.
 
 Terminal messages use status labels:
 
@@ -125,12 +131,37 @@ Terminal messages use status labels:
 
 ## Output
 
-| File                                  | Contents                                                     |
-|---------------------------------------|--------------------------------------------------------------|
-| `results/<file>/<sheet>/<plate>/`     | Curve plot per compound and a text summary (`_SUMMARY.txt`)  |
-| `analysis_summary.xlsx`               | All compounds: MIC, starting concentration, IC50, fit statistics, S/I/R, CLSI QC. *CLSI QC* tab lists QC strains only |
-| `mic_threshold_comparison.xlsx`       | Comparison mode only: MIC, S/I/R and CLSI QC at each threshold, plus a *Run Info* tab |
+## Output
+
+Each run gets its own folder in `results/`, named by date, time and user, so
+runs never overwrite each other.
+
+```
+results/
+├── run_log.xlsx
+└── 2026-11-30_132606_<usr>/
+    ├── analysis_summary_2026-11-30_132606.xlsx
+    ├── mic_threshold_comparison_2026-11-30_132606.xlsx   (comparison mode only)
+    ├── run_settings.txt
+    ├── config_used.xlsx
+    └── <file>/<sheet>/<plate>/
+        ├── 01_<compound>_curve.png
+        └── _SUMMARY.txt
+```
+
+| File                                  | Contents |
+|---------------------------------------|----------|
+| `run_log.xlsx`                        | One row per run: who ran it, when, files included, summary file, run folder (click to open), mode, threshold(s), script version |
+| `analysis_summary_<date>_<time>.xlsx` | All compounds: MIC, starting concentration, IC50, fit statistics, S/I/R, CLSI QC. *CLSI QC* tab lists QC strains only |
+| `mic_threshold_comparison_<date>_<time>.xlsx` | Comparison mode only: MIC, S/I/R and CLSI QC at each threshold, plus a *Run Info* tab |
+| `run_settings.txt`                    | Settings, files and config used for the run |
+| `config_used.xlsx`                    | Copy of the config file as it was at run time |
+| `<file>/<sheet>/<plate>/`             | Curve plot per compound and a text summary (`_SUMMARY.txt`) |
 
 Red rows in the summary mean no valid IC50 or R² below 0.90. In the comparison
 file, `SIR_Consistent` shows whether S/I/R agrees across thresholds and
 `QC_Consistent` whether the QC result does.
+
+If `run_log.xlsx` is open in Excel when a run finishes, that run isn't added to
+the log (the end-of-run recap flags this). Everything else is still saved in the
+run folder, and `run_settings.txt` has the same details.
