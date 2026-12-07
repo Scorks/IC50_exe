@@ -1,6 +1,4 @@
 <p align="center">
-  <img src="assets/flask-2d.svg" width="80" height="80">
-  &nbsp;&nbsp;&nbsp;&nbsp;
   <img src="assets/terminal_logo.png" width="90" height="100">
 </p>
 <h1 align="center">
