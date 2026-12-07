@@ -1,13 +1,14 @@
 <p align="center">
   <img src="assets/flask-2d.svg" width="80" height="80">
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="assets/terminal_logo.png" width="80" height="80">
 </p>
-
 <h1 align="center">
   Automated dose-response curve analysis using 4-parameter logistic regression
 </h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.4.-blue" alt="Version 2.4.0"/>
+  <img src="https://img.shields.io/badge/version-2.4.1-blue" alt="Version 2.4.1"/>
   <img src="https://img.shields.io/badge/platform-Windows-0078D6" alt="Platform: Windows"/>
   <img src="https://img.shields.io/badge/readers-Tecan%20%7C%20Cytation%205-8A2BE2" alt="Readers: Tecan | Cytation 5"/>
 </p>
@@ -37,9 +38,16 @@ The Breakpoints tool downloads the WHONET breakpoint tables when it runs. On a
 computer without internet, put `Breakpoints.txt`, `Antibiotics.txt` and
 `Organisms.txt` (from the WHONET AMRIE repository) next to `IC50.exe`.
 
-The desktop version (`IC50_gui.exe`) has the same features: the tools are in the
-**Tools** row, and technician MICs are added with the *Add technician MICs after
-the run* checkbox and the *Technician MICs* folder.
+The QC ranges tool also downloads its tables when it runs and keeps a copy on the
+computer for offline use. With no internet and no saved copy, it asks for a
+`QC_Ranges.txt` file (also from the WHONET AMRIE repository).
+
+The desktop version (`IC50_app.exe`) has the same features. The tools
+(Breakpoints, OD600 scoring workbook, Merge technician MICs, QC ranges) are in
+the **Tools** row, and technician MICs are added with the *Add technician MICs
+after the run* checkbox and the *Technician MICs* folder. In *Merge technician
+MICs*, the worksheets default to the Technician MICs folder, but another folder,
+individual files, or a results file outside the Results folder can be chosen.
 
 ## Configuration File (Optional)
 
@@ -75,7 +83,8 @@ to support new strains or drugs. Drug names must match the plate files.
 
 QC ranges can be written as a list (`1,2,4`), a range (`0.25-1`), an upper limit
 (`<0.5/95`, `≤0.5`), or a combination drug (`8/152-32/608`, judged on the first
-component). Use `N/A` or leave blank where CLSI gives no range.
+component). Use `N/A` or leave blank where CLSI gives no range. The `QCCLSI`
+sheet can be filled and checked automatically (see [CLSI QC Ranges](#clsi-qc-ranges)). Use `N/A` or leave blank where CLSI gives no range.
 
 ## Starting Concentrations (Optional)
 
@@ -127,6 +136,7 @@ Run `IC50.exe` and choose what to do:
 | 3 | [OD600 scoring workbook](#od600-scoring-workbook) |
 | 4 | Add technician MICs to an existing analysis summary |
 | 5 | Add technician MICs to an existing threshold comparison |
+| 6 | [CLSI QC ranges](#clsi-qc-ranges): add or check ranges in the `QCCLSI` sheet |
 
 For an analysis, choose the run mode (Standard or Comparison), log base, MIC
 threshold(s) (default 0.085), S/I/R interpretation, and files. Press Enter to
@@ -178,6 +188,37 @@ and report files are not shown in the dataset list.
 The WHONET tables are for non-commercial use only (MGB Open Access License 1.0)
 and don't include CLSI/EUCAST footnotes or dosing conditions. Verify against
 CLSI M100/EUCAST before clinical use.
+
+## CLSI QC Ranges
+
+Keeps the `QCCLSI` sheet of `config.xlsx` up to date with the current CLSI MIC QC
+ranges (option 6, or **Tools › QC ranges…** in the desktop version).
+
+1. The latest ranges are downloaded from the WHONET tables (see [Setup](#setup)
+   for offline use).
+2. Choose the CLSI year and the QC strains. Strains already in the config are
+   selected, and by default only drugs already used in the config are added.
+3. Review the proposed changes:
+   - **Add**: ranges missing from the sheet (selected by default)
+   - **Update**: existing ranges that differ from CLSI (not selected; review each one)
+4. Confirm. The tool then:
+   - saves a backup (`config_backup_<date>_<time>.xlsx`) next to the config
+   - writes the selected rows to the `QCCLSI` sheet
+   - writes `QCCLSI_update_report_<date>_<time>.xlsx` listing every change
+
+New strains need a **Code** that matches the plate sheet name used for that
+strain (e.g. `25922`), or the QC check won't find them. The ATCC number is
+suggested by default.
+
+If a drug name in the config isn't recognized, add it to `drug_aliases.csv` with
+its WHONET code (e.g. `Rifampicin,RIF`). The file is in the `.clsi_qc_updater`
+folder in your Windows user folder; the desktop version opens it with
+**Drug aliases…**.
+
+Close the config in Excel before applying changes. Backup and report files are
+not shown in the dataset list. Ranges are MIC (broth microdilution) only, from
+the WHONET tables (MGB Open Access License 1.0); verify against CLSI M100 before
+use in the lab.
 
 ## Technician MICs
 
